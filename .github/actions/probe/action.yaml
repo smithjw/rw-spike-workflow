@@ -1,0 +1,10 @@
+name: "probe"
+description: "Composite action that exists ONLY in the reusable-workflow repo, not in the caller."
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        echo "::notice title=probe::Step-level ./ action RESOLVED. GITHUB_ACTION_PATH=$GITHUB_ACTION_PATH"
+        echo "PROBE: action resolved; GITHUB_ACTION_PATH=$GITHUB_ACTION_PATH"
+        ls -la "$GITHUB_ACTION_PATH" || true

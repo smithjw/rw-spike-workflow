@@ -1,0 +1,32 @@
+name: reusable
+on:
+  workflow_call:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the CALLER repo (mirrors release-action.yaml workspace)
+        uses: actions/checkout@v4
+
+      - name: "TEST A - step-level ./ action inside a reusable workflow"
+        id: local_action
+        continue-on-error: true
+        uses: ./.github/actions/probe
+
+      - name: "TEST B - run: reading a file shipped with the WORKFLOW repo (the #90 repro)"
+        id: local_file
+        continue-on-error: true
+        shell: bash
+        run: |
+          test -f .github/actions/probe/action.yaml \
+            && echo "FILE PRESENT (workflow-repo files in workspace)" \
+            || { echo "FILE ABSENT (workspace = caller checkout; #90 reproduced)"; exit 1; }
+
+      - name: VERDICT
+        shell: bash
+        run: |
+          echo "## Reusable-workflow ./ resolution spike" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TEST A (step-level ./ action): outcome=${{ steps.local_action.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TEST B (workflow-repo file in workspace): outcome=${{ steps.local_file.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "A=${{ steps.local_action.outcome }} B=${{ steps.local_file.outcome }}"
